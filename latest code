@@ -1,0 +1,382 @@
+<?php
+$section_title = get_sub_field('section_title') ?: 'Frequently Asked Questions';
+
+$raw_section_background_color = get_sub_field('section_background_color') ?: '#000000';
+
+$normalize_hex_color = static function ($color, $fallback = '#000000') {
+	$color = trim((string) $color);
+
+	if ($color === '') {
+		return $fallback;
+	}
+
+	if ($color[0] !== '#') {
+		$color = '#' . $color;
+	}
+
+	$sanitized = sanitize_hex_color($color);
+
+	return $sanitized ?: $fallback;
+};
+
+$get_contrast_text_color = static function ($hex_color) {
+	$hex_color = ltrim($hex_color, '#');
+
+	if (strlen($hex_color) === 3) {
+		$hex_color = $hex_color[0] . $hex_color[0] . $hex_color[1] . $hex_color[1] . $hex_color[2] . $hex_color[2];
+	}
+
+	$r = hexdec(substr($hex_color, 0, 2));
+	$g = hexdec(substr($hex_color, 2, 2));
+	$b = hexdec(substr($hex_color, 4, 2));
+
+	$brightness = (($r * 299) + ($g * 587) + ($b * 114)) / 1000;
+
+	return $brightness < 155 ? '#ffffff' : '#000000';
+};
+
+$section_background_color = $normalize_hex_color($raw_section_background_color, '#000000');
+$auto_text_color = $get_contrast_text_color($section_background_color);
+
+$title_color = $auto_text_color;
+$question_color = $auto_text_color;
+$answer_text_color = $auto_text_color;
+$divider_color = $auto_text_color === '#ffffff' ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.2)';
+
+$block_id = 'hc-faq-' . uniqid();
+?>
+
+<section
+	id="<?php echo esc_attr($block_id); ?>"
+	class="hc-faq-section"
+	style="
+		background-color: <?php echo esc_attr($section_background_color); ?>;
+		--hc-faq-title-color: <?php echo esc_attr($title_color); ?>;
+		--hc-faq-question-color: <?php echo esc_attr($question_color); ?>;
+		--hc-faq-answer-color: <?php echo esc_attr($answer_text_color); ?>;
+		--hc-faq-divider-color: <?php echo esc_attr($divider_color); ?>;
+	"
+>
+	<style>
+		#<?php echo esc_attr($block_id); ?>,
+		#<?php echo esc_attr($block_id); ?> * {
+			box-sizing: border-box;
+			font-family: 'Rubik', sans-serif;
+			-webkit-font-smoothing: antialiased;
+			-moz-osx-font-smoothing: grayscale;
+			text-rendering: optimizeLegibility;
+		}
+
+		#<?php echo esc_attr($block_id); ?> {
+			padding: 80px 24px 80px;
+		}
+
+		#<?php echo esc_attr($block_id); ?> .hc-faq-container {
+			width: min(1050px, calc(100% - 60px));
+			margin: 0 auto;
+		}
+
+		#<?php echo esc_attr($block_id); ?> .hc-faq-title {
+			margin-left: 14px;
+            margin-bottom: 32px;
+			color: var(--hc-faq-title-color);
+			font-size: 52px;
+			line-height: 0.98;
+			font-weight: 400;
+			letter-spacing: -0.055em;
+			font-family: 'Mont', sans-serif;
+			font-style: normal;
+			position: relative;
+			left: -48px;
+            padding-left: 0px;
+		}
+
+		#<?php echo esc_attr($block_id); ?> .hc-faq-item {
+			border-bottom: 1px solid var(--hc-faq-divider-color);
+		}
+
+		#<?php echo esc_attr($block_id); ?> .hc-faq-question-title {
+			margin: 0;
+		}
+
+		#<?php echo esc_attr($block_id); ?> .hc-faq-question {
+			width: 100%;
+			border: 0;
+			background: transparent;
+			padding: 14px 0;
+			display: flex;
+			align-items: flex-start;
+			gap: 14px;
+			cursor: pointer;
+			text-align: left;
+			color: var(--hc-faq-question-color);
+			font-family: 'Rubik', sans-serif;
+		}
+
+		#<?php echo esc_attr($block_id); ?> .hc-faq-question:focus {
+			outline: none;
+		}
+
+		#<?php echo esc_attr($block_id); ?> .hc-faq-question-icon {
+			flex: 0 0 20px;
+			width: 20px;
+			height: 20px;
+			margin-top: 2px;
+			transition: transform 0.25s ease;
+			color: var(--hc-faq-question-color);
+		}
+
+		#<?php echo esc_attr($block_id); ?> .hc-faq-question[aria-expanded="true"] .hc-faq-question-icon {
+			transform: rotate(90deg);
+		}
+
+		#<?php echo esc_attr($block_id); ?> .hc-faq-question-icon svg {
+			display: block;
+			width: 100%;
+			height: 100%;
+			stroke: currentColor;
+		}
+
+		#<?php echo esc_attr($block_id); ?> .hc-faq-question-text {
+			display: block;
+			color: var(--hc-faq-question-color);
+			font-size: 22px;
+			line-height: 1.15;
+			font-weight: 400;
+			letter-spacing: -0.025em;
+			font-family: 'Rubik', sans-serif;
+		}
+
+		#<?php echo esc_attr($block_id); ?> .hc-faq-answer {
+			padding: 0 0 21px 33px;
+		}
+
+		#<?php echo esc_attr($block_id); ?> .hc-faq-answer[hidden] {
+			display: none;
+		}
+
+		#<?php echo esc_attr($block_id); ?> .hc-faq-answer-group {
+			margin-bottom: 20px;
+		}
+
+		#<?php echo esc_attr($block_id); ?> .hc-faq-answer-group:last-child {
+			margin-bottom: 0;
+		}
+
+		#<?php echo esc_attr($block_id); ?> .hc-faq-tag {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			padding: 5px 11px;
+			border-radius: 4px;
+			font-size: 11px;
+			line-height: 1;
+			font-weight: 700;
+			margin-bottom: 11px;
+			font-family: 'Rubik', sans-serif;
+		}
+
+		#<?php echo esc_attr($block_id); ?> .hc-faq-answer-text {
+			font-size: clamp(14px, 1.0125vw, 15px);
+			line-height: 1.6;
+			letter-spacing: -0.01em;
+			font-weight: 300 !important;
+			color: var(--hc-faq-answer-color);
+			font-family: 'Rubik', sans-serif;
+		}
+
+		#<?php echo esc_attr($block_id); ?> .hc-faq-answer-text p,
+		#<?php echo esc_attr($block_id); ?> .hc-faq-answer-text div,
+		#<?php echo esc_attr($block_id); ?> .hc-faq-answer-text span,
+		#<?php echo esc_attr($block_id); ?> .hc-faq-answer-text ul,
+		#<?php echo esc_attr($block_id); ?> .hc-faq-answer-text ol,
+		#<?php echo esc_attr($block_id); ?> .hc-faq-answer-text li,
+		#<?php echo esc_attr($block_id); ?> .hc-faq-answer-text a {
+			font-weight: 300 !important;
+			color: var(--hc-faq-answer-color);
+			font-family: 'Rubik', sans-serif;
+		}
+
+		#<?php echo esc_attr($block_id); ?> .hc-faq-answer-text strong,
+		#<?php echo esc_attr($block_id); ?> .hc-faq-answer-text b,
+		#<?php echo esc_attr($block_id); ?> .hc-faq-answer-text strong *,
+		#<?php echo esc_attr($block_id); ?> .hc-faq-answer-text b * {
+			font-weight: 700 !important;
+			color: var(--hc-faq-answer-color);
+		}
+
+		#<?php echo esc_attr($block_id); ?> .hc-faq-answer-text em,
+		#<?php echo esc_attr($block_id); ?> .hc-faq-answer-text i {
+			font-style: italic !important;
+			font-weight: 300 !important;
+			color: var(--hc-faq-answer-color);
+		}
+
+		#<?php echo esc_attr($block_id); ?> .hc-faq-answer-text p {
+			margin: 0 0 9px;
+		}
+
+		#<?php echo esc_attr($block_id); ?> .hc-faq-answer-text p:last-child {
+			margin-bottom: 0;
+		}
+
+		#<?php echo esc_attr($block_id); ?> .hc-faq-answer-text ul,
+		#<?php echo esc_attr($block_id); ?> .hc-faq-answer-text ol {
+			margin: 0 0 9px 17px;
+			padding: 0;
+		}
+
+		#<?php echo esc_attr($block_id); ?> .hc-faq-answer-text li {
+			margin-bottom: 6px;
+		}
+
+		@media (max-width: 767px) {
+			#<?php echo esc_attr($block_id); ?> {
+				padding: 20px 0;
+			}
+
+			#<?php echo esc_attr($block_id); ?> .hc-faq-container {
+				width: min(100%, calc(100% - 24px));
+			}
+
+			#<?php echo esc_attr($block_id); ?> .hc-faq-title {
+				margin-bottom: 21px;
+				font-size: 35px;
+				left: 0;
+			}
+
+			#<?php echo esc_attr($block_id); ?> .hc-faq-question {
+				padding: 20px 0;
+				gap: 11px;
+			}
+
+			#<?php echo esc_attr($block_id); ?> .hc-faq-question-icon {
+				flex-basis: 15px;
+				width: 15px;
+				height: 15px;
+				margin-top: 2px;
+			}
+
+			#<?php echo esc_attr($block_id); ?> .hc-faq-question-text {
+				font-size: 22px;
+				line-height: 1.2;
+				font-weight: 400;
+			}
+
+			#<?php echo esc_attr($block_id); ?> .hc-faq-answer {
+				padding: 0 0 17px 26px;
+			}
+
+			#<?php echo esc_attr($block_id); ?> .hc-faq-answer-text {
+				font-size: 12px;
+			}
+		}
+	</style>
+
+	<div class="hc-faq-container">
+		<h2 class="hc-faq-title"><?php echo esc_html($section_title); ?></h2>
+
+		<?php if ( have_rows('faq_items') ) : ?>
+			<?php
+			$faq_index = 0;
+			while ( have_rows('faq_items') ) :
+				the_row();
+				$faq_index++;
+
+				$question = get_sub_field('question');
+				$open_by_default = get_sub_field('open_by_default');
+				$answer_id = $block_id . '-answer-' . $faq_index;
+			?>
+				<div class="hc-faq-item">
+					<h3 class="hc-faq-question-title">
+						<button
+							class="hc-faq-question"
+							type="button"
+							aria-expanded="<?php echo $open_by_default ? 'true' : 'false'; ?>"
+							aria-controls="<?php echo esc_attr($answer_id); ?>"
+						>
+							<span class="hc-faq-question-icon" aria-hidden="true">
+								<svg viewBox="0 0 24 24" fill="none">
+									<polyline points="8 5 16 12 8 19" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>
+								</svg>
+							</span>
+
+							<span class="hc-faq-question-text">
+								<?php echo esc_html($question); ?>
+							</span>
+						</button>
+					</h3>
+
+					<div
+						id="<?php echo esc_attr($answer_id); ?>"
+						class="hc-faq-answer"
+						<?php echo $open_by_default ? '' : 'hidden'; ?>
+					>
+						<?php if ( have_rows('product_answers') ) : ?>
+							<?php while ( have_rows('product_answers') ) : the_row(); ?>
+								<?php
+								$tag_label = get_sub_field('tag_label');
+								$tag_text_color = get_sub_field('tag_text_color') ?: '#ffffff';
+								$tag_background_color = get_sub_field('tag_background_color') ?: '#3b82f6';
+								$answer = get_sub_field('answer');
+								?>
+								<div class="hc-faq-answer-group">
+									<?php if ( $tag_label ) : ?>
+										<span
+											class="hc-faq-tag"
+											style="
+												color: <?php echo esc_attr($tag_text_color); ?>;
+												background-color: <?php echo esc_attr($tag_background_color); ?>;
+											"
+										>
+											<?php echo esc_html($tag_label); ?>
+										</span>
+									<?php endif; ?>
+
+									<?php if ( $answer ) : ?>
+										<div class="hc-faq-answer-text">
+											<?php echo wp_kses_post($answer); ?>
+										</div>
+									<?php endif; ?>
+								</div>
+							<?php endwhile; ?>
+						<?php endif; ?>
+					</div>
+				</div>
+			<?php endwhile; ?>
+		<?php endif; ?>
+	</div>
+
+	<script>
+		document.addEventListener('DOMContentLoaded', function () {
+			var faqBlock = document.getElementById('<?php echo esc_js($block_id); ?>');
+			if (!faqBlock) return;
+
+			var buttons = faqBlock.querySelectorAll('.hc-faq-question');
+
+			buttons.forEach(function (button) {
+				button.addEventListener('click', function () {
+					var isOpen = button.getAttribute('aria-expanded') === 'true';
+					var targetId = button.getAttribute('aria-controls');
+					var target = document.getElementById(targetId);
+
+					buttons.forEach(function (otherButton) {
+						var otherId = otherButton.getAttribute('aria-controls');
+						var otherTarget = document.getElementById(otherId);
+
+						otherButton.setAttribute('aria-expanded', 'false');
+
+						if (otherTarget) {
+							otherTarget.hidden = true;
+						}
+					});
+
+					if (!isOpen && target) {
+						button.setAttribute('aria-expanded', 'true');
+						target.hidden = false;
+					}
+				});
+			});
+		});
+	</script>
+</section>
