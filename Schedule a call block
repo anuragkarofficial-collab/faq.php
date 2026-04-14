@@ -52,40 +52,39 @@ $sanitize_color = static function ($value, $fallback = '') {
 
 <style>
 	.schedule-block {
-		padding: 80px 24px 80px;
+		padding: 128px 80px;
 		background: #f3f3f3;
 	}
 
 	.schedule-block__inner {
-		max-width: 1440px;
-		margin: 0 auto;
-		padding: 0 130px;
+		width: 100%;
+		max-width: none;
+		margin: 0;
+		padding: 0;
 	}
 
 	.schedule-block__title {
-		margin-left: 30px;
-        margin-bottom: 32px;
+		margin: 0 0 32px;
 		font-family: "Mont", sans-serif;
-		font-size: 52px;
+		font-size: 50px !important;
 		font-weight: 300;
 		line-height: 1.06;
-		letter-spacing: -0.055em;
+		letter-spacing: -0.022em;
 		color: #111111;
 		max-width: 1320px;
-        padding-left: 0px;
+		padding-left: 0;
 	}
 
 	.schedule-block__text {
-		margin-left: 30px;
-        margin-bottom: 32px;
+		margin: 0 0 32px;
 		max-width: 1500px;
 		font-family: "Mont", sans-serif;
-		font-size: 20px;
+		font-size: 22px !important;
 		font-weight: 400 !important;
-		line-height: 1.35;
-		letter-spacing: -0.02em;
+		line-height: 1.25 !important;
+		letter-spacing: -0.02em !important;
 		color: #111111;
-		padding-left: 0px;
+		padding-left: 0;
 	}
 
 	.schedule-block__text,
@@ -96,6 +95,9 @@ $sanitize_color = static function ($value, $fallback = '') {
 		line-height: inherit;
 		letter-spacing: inherit;
 		color: inherit;
+        font-size: 22px !important;
+        line-height: 1.25 !important;
+		letter-spacing: -0.02em !important;
 	}
 
 	.schedule-block__text p {
@@ -139,7 +141,7 @@ $sanitize_color = static function ($value, $fallback = '') {
 		overflow: hidden;
 		isolation: isolate;
 		max-width: 100%;
-        margin-left: 30px;
+		margin-left: 0;
 	}
 
 	.schedule-block__cta:hover {
@@ -165,11 +167,11 @@ $sanitize_color = static function ($value, $fallback = '') {
 
 	@media (max-width: 1024px) {
 		.schedule-block {
-			padding: 20px 0;
+			padding: 64px 24px;
 		}
 
 		.schedule-block__inner {
-			padding: 0 48px;
+			padding: 0;
 		}
 
 		.schedule-block__title {
@@ -180,7 +182,9 @@ $sanitize_color = static function ($value, $fallback = '') {
 
 		.schedule-block__text {
 			margin-bottom: 32px;
-			font-size: clamp(22px, 3.2vw, 30px);
+			font-size: 22px !important;
+            font-weight: 500; 
+            letter-spacing: -0.02em !important;
 		}
 
 		.schedule-block__cta {
@@ -197,24 +201,27 @@ $sanitize_color = static function ($value, $fallback = '') {
 
 	@media (max-width: 767px) {
 		.schedule-block {
-			padding: 20px 0;
+			padding: 64px 24px;
 		}
 
 		.schedule-block__inner {
-			padding: 0 20px;
+			padding: 0;
 		}
 
 		.schedule-block__title {
-			margin-bottom: 18px;
-			font-size: 35px;
-			line-height: 1.1;
-			letter-spacing: -0.03em;
+			margin: 0 0 16px !important;
+	        font-size: 30px !important;
+	        line-height: 1.25;
+	        letter-spacing: 0;
+	        font-family: "Mont", sans-serif;
+	        font-weight: 300;
 		}
 
 		.schedule-block__text {
-			margin-bottom: 28px;
-			font-size: 20px;
-			line-height: 1.4;
+			margin: 0 0 28px !important;
+			font-size: 18px !important;
+			line-height: 1.25;
+            font-weight: 400;
 		}
 
 		.schedule-block__text--desktop {
@@ -235,13 +242,14 @@ $sanitize_color = static function ($value, $fallback = '') {
 			width: 100%;
 			max-width: 100%;
 			min-width: 0;
-			font-size: 16px;
+			font-size: 14px;
 			min-height: 64px;
 			padding: 18px 20px;
 			border-radius: 8px;
 			text-align: center;
 			white-space: nowrap;
 			justify-content: center;
+			margin-left: 0 !important;
 		}
 
 		.schedule-block__cta-label {
@@ -251,17 +259,5 @@ $sanitize_color = static function ($value, $fallback = '') {
 		.schedule-block__cta-arrow {
 			font-size: 24px;
 		}
- 
-        .schedule-block__title {
-          margin-left: 0 !important;
-        }
-
-        .schedule-block__text {
-          margin-left: 0 !important;
-        }
-
-        .schedule-block__cta {
-          margin-left: 0 !important;
-        }
 	}
 </style>
